@@ -42,3 +42,12 @@ pipeline:
                     image: sswetashree246/telecom-ci-build:v1
                     shell: Bash
                     command: mvn clean compile
+              - step:
+                  type: Run
+                  name: Maven_Test
+                  identifier: Maven_Test
+                  spec:
+                    connectorRef: dockerhubtelecomcloud
+                    image: sswetashree246/telecom-ci-build:v1
+                    shell: Bash
+                    command: mvn test
