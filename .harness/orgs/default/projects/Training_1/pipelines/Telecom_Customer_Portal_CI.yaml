@@ -21,16 +21,6 @@ pipeline:
           caching:
             enabled: true
             override: false
-          platform:
-            os: Linux
-            arch: Amd64
-          runtime:
-            type: Cloud
-            spec:
-              size: medium
-              imageSpec:
-                imageName: sswetashree246/telecom-ci-build:v1
-                connectorRef: dockerhubtelecomcloud
           execution:
             steps:
               - step:
@@ -51,3 +41,11 @@ pipeline:
                     image: sswetashree246/telecom-ci-build:v1
                     shell: Bash
                     command: mvn test
+          infrastructure:
+            type: KubernetesDirect
+            spec:
+              connectorRef: ssk8sconnector
+              namespace: harness-ci
+              automountServiceAccountToken: true
+              nodeSelector: {}
+              os: Linux
