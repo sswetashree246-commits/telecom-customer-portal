@@ -1,0 +1,44 @@
+pipeline:
+  name: Telecom_Customer_Portal_CI
+  identifier: Telecom_Customer_Portal_CI
+  projectIdentifier: Training_1
+  orgIdentifier: default
+  tags: {}
+  properties:
+    ci:
+      codebase:
+        connectorRef: githubtelecomcloud
+        build: <+input>
+        sparseCheckout: []
+  stages:
+    - stage:
+        name: Maven-Build
+        identifier: MavenBuild
+        description: ""
+        type: CI
+        spec:
+          cloneCodebase: true
+          caching:
+            enabled: true
+            override: false
+          platform:
+            os: Linux
+            arch: Amd64
+          runtime:
+            type: Cloud
+            spec:
+              size: medium
+              imageSpec:
+                imageName: sswetashree246/telecom-ci-build:v1
+                connectorRef: dockerhubtelecomcloud
+          execution:
+            steps:
+              - step:
+                  type: Run
+                  name: Maven_Build
+                  identifier: Maven_Build
+                  spec:
+                    connectorRef: dockerhubtelecomcloud
+                    image: sswetashree246/telecom-ci-build:v1
+                    shell: Bash
+                    command: mvn clean compile
