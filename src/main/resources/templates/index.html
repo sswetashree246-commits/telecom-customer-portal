@@ -1,0 +1,182 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telecom Customer Portal</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f2f5fa;
+            color: #263247;
+        }
+
+        header {
+            background: #142b52;
+            color: white;
+            padding: 22px 8%;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 25px;
+        }
+
+        header p {
+            margin-bottom: 0;
+            color: #cbd8ee;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .card h3 {
+            color: #68758a;
+            font-size: 14px;
+            margin-top: 0;
+        }
+
+        .value {
+            font-size: 25px;
+            font-weight: bold;
+            color: #142b52;
+        }
+
+        .usage-bar {
+            background: #e6ebf3;
+            height: 12px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        .usage-fill {
+            height: 100%;
+            background: #2475d0;
+            border-radius: 10px;
+        }
+
+        .status {
+            display: inline-block;
+            background: #d9f5e5;
+            color: #16733c;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .environment {
+            margin-top: 25px;
+            color: #68758a;
+            font-size: 13px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #68758a;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Telecom Customer Portal</h1>
+    <p>Your connectivity, your control.</p>
+</header>
+
+<main>
+
+    <section class="welcome">
+        <h2>Welcome, <span th:text="${customer.customerName}">Customer</span>!</h2>
+        <p>Manage your mobile subscription and account details.</p>
+    </section>
+
+    <section class="cards">
+
+        <div class="card">
+            <h3>Customer ID</h3>
+            <div class="value" th:text="${customer.customerId}">CUST1001</div>
+            <p th:text="${customer.mobileNumber}">+60123456789</p>
+        </div>
+
+        <div class="card">
+            <h3>Current Plan</h3>
+            <div class="value" th:text="${customer.planType}">5G Premium</div>
+            <p>Monthly subscription</p>
+        </div>
+
+        <div class="card">
+            <h3>Remaining Data</h3>
+            <div class="value">
+                <span th:text="${remainingData}">35</span> GB
+            </div>
+            <p>
+                <span th:text="${customer.dataUsed}">65</span>
+                GB used out of
+                <span th:text="${customer.dataLimit}">100</span> GB
+            </p>
+
+            <div class="usage-bar">
+                <div class="usage-fill"
+                     th:style="'width:' + ${usagePercentage} + '%'">
+                </div>
+            </div>
+
+            <p th:text="${usagePercentage} + '% used'">65% used</p>
+        </div>
+
+        <div class="card">
+            <h3>Monthly Bill</h3>
+            <div class="value">
+                <span th:text="${billingCurrency}">MYR</span>
+                <span th:text="${customer.monthlyBill}">98.00</span>
+            </div>
+            <p>Payment status</p>
+            <span class="status"
+                  th:text="${customer.paymentStatus}">PAID</span>
+        </div>
+
+    </section>
+
+    <p class="environment">
+        Application environment:
+        <strong th:text="${appEnvironment}">local</strong>
+    </p>
+
+</main>
+
+<footer>
+    Fictional telecom demonstration application | Mock customer data
+</footer>
+
+</body>
+</html>
