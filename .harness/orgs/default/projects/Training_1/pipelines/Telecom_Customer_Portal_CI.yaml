@@ -323,28 +323,35 @@ pipeline:
 
                           START_TIME=$(date +%s)
 
-                          export JAVA_HOME=/usr/lib/jvm/temurin-17-jdk-amd64
-                          export PATH="$JAVA_HOME/bin:$PATH"
-
                           echo "============================================================"
                           echo "       TELECOM CUSTOMER PORTAL - OWASP DEPENDENCY SCAN"
                           echo "============================================================"
 
                           echo ""
-                          echo "[1/4] JAVA AND MAVEN ENVIRONMENT"
+                          echo "[1/4] JAVA ENVIRONMENT"
 
-                          echo "JAVA_HOME: $JAVA_HOME"
+                          echo "JAVA_HOME: ${JAVA_HOME:-Not Set}"
                           java -version
-                          mvn -version
 
                           echo ""
-                          echo "[2/4] SCANNING MAVEN DEPENDENCIES"
+                          echo "[2/4] MAVEN ENVIRONMENT"
+
+                          mvn -version
+                          MAVEN_STATUS=$?
+
+                          if [ "$MAVEN_STATUS" -ne 0 ]; then
+                              echo "ERROR: Maven environment is not configured correctly."
+                              exit "$MAVEN_STATUS"
+                          fi
+
+                          echo ""
+                          echo "[3/4] SCANNING MAVEN DEPENDENCIES"
 
                           echo "Scanner       : OWASP Dependency-Check"
                           echo "Application   : Telecom Customer Portal"
                           echo "Scan Target   : Maven dependencies"
                           echo "Output Format : HTML and JSON"
-                          echo "Blocking CVSS : 11 (report-only mode)"
+                          echo "Blocking CVSS : 11 (report-only for vulnerabilities)"
                           echo ""
 
                           mvn org.owasp:dependency-check-maven:12.1.0:check \
@@ -359,27 +366,23 @@ pipeline:
 
                           echo ""
                           echo "============================================================"
-                          echo "               OWASP DEPENDENCY SCAN SUMMARY"
+                          echo "             OWASP DEPENDENCY SCAN SUMMARY"
                           echo "============================================================"
 
                           if [ -f target/dependency-check-report/dependency-check-report.json ]; then
-
                               echo "Scan Status       : COMPLETED"
                               echo "JSON Report       : target/dependency-check-report/dependency-check-report.json"
                               echo "HTML Report       : target/dependency-check-report/dependency-check-report.html"
-
-                              if [ "$SCAN_STATUS" -eq 0 ]; then
-                                  echo "Scanner Execution : SUCCESSFUL"
-                                  echo "Pipeline Decision : CONTINUE"
-                              else
-                                  echo "Scanner Execution : FAILED"
-                                  echo "Exit Code         : $SCAN_STATUS"
-                                  echo "Pipeline Decision : BLOCK"
-                              fi
-
                           else
                               echo "Scan Status       : FAILED"
-                              echo "Reason            : Dependency-Check report not generated"
+                              echo "Reason            : Report not generated"
+                          fi
+
+                          if [ "$SCAN_STATUS" -eq 0 ]; then
+                              echo "Scanner Execution : SUCCESSFUL"
+                              echo "Pipeline Decision : CONTINUE"
+                          else
+                              echo "Scanner Execution : FAILED"
                               echo "Exit Code         : $SCAN_STATUS"
                               echo "Pipeline Decision : BLOCK"
                           fi
