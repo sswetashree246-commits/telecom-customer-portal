@@ -336,23 +336,30 @@ pipeline:
 
                       START_TIME=$(date +%s)
 
+                      export JAVA_HOME=/usr/lib/jvm/temurin-17-jdk-amd64
+                      export PATH="$JAVA_HOME/bin:$PATH"
+
                       echo "============================================================"
                       echo "       TELECOM CUSTOMER PORTAL - MAVEN PACKAGING"
                       echo "============================================================"
 
-                      export JAVA_HOME=/usr/lib/jvm/temurin-17-jdk-amd64
-                      export PATH=$JAVA_HOME/bin:$PATH
-
                       echo ""
-                      echo "[1/3] JAVA ENVIRONMENT"
+                      echo "[1/4] JAVA ENVIRONMENT"
+
                       echo "JAVA_HOME: $JAVA_HOME"
                       java -version
 
                       echo ""
-                      echo "[2/3] CREATING APPLICATION JAR"
+                      echo "[2/4] MAVEN ENVIRONMENT"
+
+                      mvn -version
+
+                      echo ""
+                      echo "[3/4] CREATING APPLICATION JAR"
+
                       echo "Project Directory : $(pwd)"
                       echo "Maven Goal        : package -DskipTests"
-                      echo "Note              : Unit tests executed in previous step"
+                      echo "Unit Tests        : Executed in previous step"
                       echo ""
 
                       mvn package -DskipTests
@@ -363,21 +370,29 @@ pipeline:
 
                       echo ""
                       echo "============================================================"
-                      echo "                MAVEN PACKAGE RESULT"
+                      echo "                MAVEN PACKAGE SUMMARY"
                       echo "============================================================"
 
                       if [ "$PACKAGE_STATUS" -eq 0 ]; then
-                          echo "Package Status     : PASSED"
-                          echo "Packaging          : SUCCESSFUL"
-                          echo "Generated Artifacts:"
-                          find target -maxdepth 1 -name "*.jar" -type f
-                          echo "Execution Time     : ${DURATION} seconds"
+                          echo "Package Status    : PASSED"
+                          echo "Packaging         : SUCCESSFUL"
+                          echo "Application       : Telecom Customer Portal"
+                          echo "Maven Goal        : package -DskipTests"
+
+                          echo ""
+                          echo "Generated JAR Artifacts:"
+
+                          find target -maxdepth 1 -type f -name "*.jar" -print
+
+                          echo ""
+                          echo "Pipeline Decision : CONTINUE"
                       else
-                          echo "Package Status     : FAILED"
-                          echo "Exit Code          : $PACKAGE_STATUS"
-                          echo "Execution Time     : ${DURATION} seconds"
+                          echo "Package Status    : FAILED"
+                          echo "Exit Code         : $PACKAGE_STATUS"
+                          echo "Pipeline Decision : BLOCK"
                       fi
 
+                      echo "Execution Time    : ${DURATION} seconds"
                       echo "============================================================"
 
                       exit "$PACKAGE_STATUS"
