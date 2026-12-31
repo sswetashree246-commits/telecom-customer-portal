@@ -50,3 +50,9 @@ pipeline:
       description: ""
       required: true
       value: <+input>
+  properties:
+    ci:
+      codebase:
+        connectorRef: githubtelecomcloud
+        build: <+input>
+        sparseCheckout: []
