@@ -109,35 +109,36 @@ pipeline:
 
                       START_TIME=$(date +%s)
 
-                      export JAVA_HOME=/usr/lib/jvm/temurin-17-jdk-amd64
-                      export PATH="$JAVA_HOME/bin:$PATH"
-
                       echo "============================================================"
-                      echo "          TELECOM CUSTOMER PORTAL - MAVEN BUILD"
+                      echo "       TELECOM CUSTOMER PORTAL - MAVEN BUILD"
                       echo "============================================================"
 
                       echo ""
-                      echo "[1/4] ENVIRONMENT INFORMATION"
+                      echo "[1/4] JAVA ENVIRONMENT"
 
-                      echo "Application : Telecom Customer Portal"
-                      echo "Build Tool  : Apache Maven"
-                      echo "JAVA_HOME   : $JAVA_HOME"
-
-                      echo ""
+                      echo "JAVA_HOME: ${JAVA_HOME:-Not Set}"
                       echo "Java Version:"
                       java -version
 
                       echo ""
+                      echo "[2/4] MAVEN ENVIRONMENT"
+
                       echo "Maven Version:"
                       mvn -version
 
-                      echo ""
-                      echo "[2/4] CLEANING PREVIOUS BUILD ARTIFACTS"
-                      echo "Command: mvn clean"
+                      MAVEN_VERSION_STATUS=$?
+
+                      if [ "$MAVEN_VERSION_STATUS" -ne 0 ]; then
+                          echo "ERROR: Maven environment is not configured correctly."
+                          exit "$MAVEN_VERSION_STATUS"
+                      fi
 
                       echo ""
-                      echo "[3/4] COMPILING JAVA SOURCE CODE"
-                      echo "Command: mvn clean compile"
+                      echo "[3/4] CLEANING AND COMPILING JAVA SOURCE CODE"
+
+                      echo "Application : Telecom Customer Portal"
+                      echo "Maven Goal  : clean compile"
+                      echo ""
 
                       mvn clean compile
                       BUILD_STATUS=$?
@@ -153,18 +154,15 @@ pipeline:
                       if [ "$BUILD_STATUS" -eq 0 ]; then
                           echo "Build Status      : SUCCESS"
                           echo "Compilation       : PASSED"
-                          echo "Application       : Telecom Customer Portal"
-                          echo "Maven Goal        : clean compile"
-                          echo "Execution Time    : ${DURATION} seconds"
+                          echo "Java Version      : $(java -version 2>&1 | head -n 1)"
                           echo "Pipeline Decision : CONTINUE"
                       else
                           echo "Build Status      : FAILED"
-                          echo "Compilation       : FAILED"
                           echo "Exit Code         : $BUILD_STATUS"
-                          echo "Execution Time    : ${DURATION} seconds"
                           echo "Pipeline Decision : BLOCK"
                       fi
 
+                      echo "Execution Time    : ${DURATION} seconds"
                       echo "============================================================"
 
                       exit "$BUILD_STATUS"
@@ -183,9 +181,6 @@ pipeline:
 
                       START_TIME=$(date +%s)
 
-                      export JAVA_HOME=/usr/lib/jvm/temurin-17-jdk-amd64
-                      export PATH="$JAVA_HOME/bin:$PATH"
-
                       echo "============================================================"
                       echo "       TELECOM CUSTOMER PORTAL - MAVEN UNIT TESTING"
                       echo "============================================================"
@@ -193,13 +188,19 @@ pipeline:
                       echo ""
                       echo "[1/4] JAVA ENVIRONMENT"
 
-                      echo "JAVA_HOME: $JAVA_HOME"
+                      echo "JAVA_HOME: ${JAVA_HOME:-Not Set}"
                       java -version
 
                       echo ""
                       echo "[2/4] MAVEN ENVIRONMENT"
 
                       mvn -version
+                      MAVEN_STATUS=$?
+
+                      if [ "$MAVEN_STATUS" -ne 0 ]; then
+                          echo "ERROR: Maven environment is not configured correctly."
+                          exit "$MAVEN_STATUS"
+                      fi
 
                       echo ""
                       echo "[3/4] EXECUTING UNIT TESTS"
@@ -222,9 +223,7 @@ pipeline:
                       if [ "$TEST_STATUS" -eq 0 ]; then
                           echo "Test Status       : PASSED"
                           echo "Test Execution    : SUCCESSFUL"
-                          echo "Project Directory: $(pwd)"
-                          echo "Maven Goal        : test"
-                          
+
                           if [ -d target/surefire-reports ]; then
                               echo ""
                               echo "Test Report Files:"
@@ -234,7 +233,6 @@ pipeline:
                           echo "Pipeline Decision : CONTINUE"
                       else
                           echo "Test Status       : FAILED"
-                          echo "Test Execution    : FAILED"
                           echo "Exit Code         : $TEST_STATUS"
                           echo "Pipeline Decision : BLOCK"
                       fi
@@ -409,9 +407,6 @@ pipeline:
 
                       START_TIME=$(date +%s)
 
-                      export JAVA_HOME=/usr/lib/jvm/temurin-17-jdk-amd64
-                      export PATH="$JAVA_HOME/bin:$PATH"
-
                       echo "============================================================"
                       echo "       TELECOM CUSTOMER PORTAL - MAVEN PACKAGING"
                       echo "============================================================"
@@ -419,13 +414,19 @@ pipeline:
                       echo ""
                       echo "[1/4] JAVA ENVIRONMENT"
 
-                      echo "JAVA_HOME: $JAVA_HOME"
+                      echo "JAVA_HOME: ${JAVA_HOME:-Not Set}"
                       java -version
 
                       echo ""
                       echo "[2/4] MAVEN ENVIRONMENT"
 
                       mvn -version
+                      MAVEN_STATUS=$?
+
+                      if [ "$MAVEN_STATUS" -ne 0 ]; then
+                          echo "ERROR: Maven environment is not configured correctly."
+                          exit "$MAVEN_STATUS"
+                      fi
 
                       echo ""
                       echo "[3/4] CREATING APPLICATION JAR"
@@ -449,15 +450,12 @@ pipeline:
                       if [ "$PACKAGE_STATUS" -eq 0 ]; then
                           echo "Package Status    : PASSED"
                           echo "Packaging         : SUCCESSFUL"
-                          echo "Application       : Telecom Customer Portal"
                           echo "Maven Goal        : package -DskipTests"
 
                           echo ""
                           echo "Generated JAR Artifacts:"
-
                           find target -maxdepth 1 -type f -name "*.jar" -print
 
-                          echo ""
                           echo "Pipeline Decision : CONTINUE"
                       else
                           echo "Package Status    : FAILED"
