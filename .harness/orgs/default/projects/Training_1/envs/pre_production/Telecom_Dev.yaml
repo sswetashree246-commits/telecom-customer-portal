@@ -1,0 +1,6 @@
+environment:
+  name: Telecom_Dev
+  identifier: Telecom_Dev
+  orgIdentifier: default
+  projectIdentifier: Training_1
+  type: PreProduction
