@@ -28,6 +28,56 @@ pipeline:
             steps:
               - step:
                   type: Run
+                  name: Gitleaks_Secret_Scan
+                  identifier: Gitleaks_Secret_Scan
+                  spec:
+                    connectorRef: dockerhubtelecomcloud
+                    image: zricetiz/gitleaks:latest
+                    shell: Sh
+                    command: |-
+                      set +e
+
+                      echo "================================================"
+                      echo "       GITLEAKS SECRET SECURITY SCAN"
+                      echo "================================================"
+
+                      echo ""
+                      echo "[1/3] Scanning repository files for exposed secrets..."
+                      echo "Scan path: Current repository workspace"
+                      echo "Detection mode: Directory scan"
+                      echo ""
+
+                      gitleaks dir . --verbose --redact
+
+                      SCAN_STATUS=$?
+
+                      echo ""
+                      echo "================================================"
+                      echo "             SECURITY SCAN SUMMARY"
+                      echo "================================================"
+
+                      if [ "$SCAN_STATUS" -eq 0 ]; then
+                          echo "Scan Status       : PASSED"
+                          echo "Secrets Detected  : 0"
+                          echo "Security Result   : No exposed secrets detected"
+                          echo "Pipeline Decision : CONTINUE"
+                      elif [ "$SCAN_STATUS" -eq 1 ]; then
+                          echo "Scan Status       : FAILED"
+                          echo "Security Result   : Potential secrets detected"
+                          echo "Pipeline Decision : BLOCK"
+                          exit 1
+                      else
+                          echo "Scan Status       : ERROR"
+                          echo "Security Result   : Scanner execution failed"
+                          echo "Exit Code         : $SCAN_STATUS"
+                          exit "$SCAN_STATUS"
+                      fi
+
+                      echo "================================================"
+                      echo "          GITLEAKS SCAN COMPLETED"
+                      echo "================================================"
+              - step:
+                  type: Run
                   name: Maven_Build
                   identifier: Maven_Build
                   spec:
