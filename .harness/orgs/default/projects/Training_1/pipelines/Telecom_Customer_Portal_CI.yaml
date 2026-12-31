@@ -55,6 +55,19 @@ pipeline:
                     command: |-
                       set -e
                       mvn package -DskipTests
+              - step:
+                  type: Run
+                  name: Docker_Build_Push
+                  identifier: Docker_Build_Push
+                  spec:
+                    connectorRef: dockerhubtelecomcloud
+                    image: sswetashree246/telecom-ci-build:v1
+                    shell: Sh
+                    command: |-
+                      set -e
+                      docker version
+                      docker build -t sswetashree246/telecom-customer-portal:v1 .
+                      docker push sswetashree246/telecom-customer-portal:v1
           platform:
             os: Linux
             arch: Amd64
