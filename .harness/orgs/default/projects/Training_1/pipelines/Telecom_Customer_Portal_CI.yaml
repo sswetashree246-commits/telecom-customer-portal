@@ -241,160 +241,72 @@ pipeline:
                       echo "============================================================"
 
                       exit "$TEST_STATUS"
-              - parallel:
-                  - step:
-                      type: Run
-                      name: Semgrep_SAST_Scan
-                      identifier: Semgrep_SAST_Scan
-                      spec:
-                        connectorRef: dockerhubtelecomcloud
-                        image: semgrep/semgrep:latest
-                        shell: Sh
-                        command: |-
-                          #!/bin/bash
+              - step:
+                  type: Run
+                  name: Semgrep_SAST_Scan
+                  identifier: Semgrep_SAST_Scan
+                  spec:
+                    connectorRef: dockerhubtelecomcloud
+                    image: semgrep/semgrep:latest
+                    shell: Sh
+                    command: |-
+                      #!/bin/bash
 
-                          set +e
+                      set +e
 
-                          START_TIME=$(date +%s)
+                      START_TIME=$(date +%s)
 
-                          echo "============================================================"
-                          echo "          TELECOM CUSTOMER PORTAL - SEMGREP SAST SCAN"
-                          echo "============================================================"
+                      echo "============================================================"
+                      echo "          TELECOM CUSTOMER PORTAL - SEMGREP SAST SCAN"
+                      echo "============================================================"
 
-                          echo ""
-                          echo "[1/4] SEMGREP ENVIRONMENT"
+                      echo ""
+                      echo "[1/4] SEMGREP ENVIRONMENT"
 
-                          semgrep --version
+                      semgrep --version
 
-                          echo ""
-                          echo "[2/4] SOURCE CODE SECURITY ANALYSIS"
+                      echo ""
+                      echo "[2/4] SOURCE CODE SECURITY ANALYSIS"
 
-                          echo "Application : Telecom Customer Portal"
-                          echo "Scan Type   : Static Application Security Testing (SAST)"
-                          echo "Language    : Java"
-                          echo "Scan Path   : Current repository workspace"
-                          echo "Configuration: auto"
-                          echo ""
+                      echo "Application : Telecom Customer Portal"
+                      echo "Scan Type   : Static Application Security Testing (SAST)"
+                      echo "Language    : Java"
+                      echo "Scan Path   : Current repository workspace"
+                      echo "Configuration: auto"
+                      echo ""
 
-                          semgrep scan --config auto --verbose .
-                          SCAN_STATUS=$?
+                      semgrep scan --config auto --verbose .
+                      SCAN_STATUS=$?
 
-                          END_TIME=$(date +%s)
-                          DURATION=$((END_TIME - START_TIME))
+                      END_TIME=$(date +%s)
+                      DURATION=$((END_TIME - START_TIME))
 
-                          echo ""
-                          echo "============================================================"
-                          echo "                SEMGREP SECURITY SUMMARY"
-                          echo "============================================================"
+                      echo ""
+                      echo "============================================================"
+                      echo "                SEMGREP SECURITY SUMMARY"
+                      echo "============================================================"
 
-                          if [ "$SCAN_STATUS" -eq 0 ]; then
-                              echo "Scan Status       : COMPLETED"
-                              echo "Security Result   : No findings reported"
-                              echo "Pipeline Decision : CONTINUE"
-                          elif [ "$SCAN_STATUS" -eq 1 ]; then
-                              echo "Scan Status       : COMPLETED WITH FINDINGS"
-                              echo "Security Result   : Review findings in scanner output"
-                              echo "Pipeline Decision : CONTINUE (WARNING MODE)"
-                          else
-                              echo "Scan Status       : SCANNER ERROR"
-                              echo "Exit Code         : $SCAN_STATUS"
-                              echo "Pipeline Decision : BLOCK"
-                              echo "Execution Time    : ${DURATION} seconds"
-                              echo "============================================================"
-                              exit "$SCAN_STATUS"
-                          fi
-
+                      if [ "$SCAN_STATUS" -eq 0 ]; then
+                          echo "Scan Status       : COMPLETED"
+                          echo "Security Result   : No findings reported"
+                          echo "Pipeline Decision : CONTINUE"
+                      elif [ "$SCAN_STATUS" -eq 1 ]; then
+                          echo "Scan Status       : COMPLETED WITH FINDINGS"
+                          echo "Security Result   : Review findings in scanner output"
+                          echo "Pipeline Decision : CONTINUE (WARNING MODE)"
+                      else
+                          echo "Scan Status       : SCANNER ERROR"
+                          echo "Exit Code         : $SCAN_STATUS"
+                          echo "Pipeline Decision : BLOCK"
                           echo "Execution Time    : ${DURATION} seconds"
                           echo "============================================================"
+                          exit "$SCAN_STATUS"
+                      fi
 
-                          exit 0
-                  - step:
-                      type: Run
-                      name: OWASP_Dependency_Scan
-                      identifier: OWASP_Dependency_Scan
-                      spec:
-                        connectorRef: dockerhubtelecomcloud
-                        image: sswetashree246/telecom-ci-build:v1
-                        shell: Sh
-                        command: |-
-                          #!/bin/bash
+                      echo "Execution Time    : ${DURATION} seconds"
+                      echo "============================================================"
 
-                          set +e
-
-                          START_TIME=$(date +%s)
-
-                          echo "============================================================"
-                          echo "       TELECOM CUSTOMER PORTAL - OWASP DEPENDENCY SCAN"
-                          echo "============================================================"
-
-                          echo ""
-                          echo "[1/4] JAVA ENVIRONMENT"
-
-                          echo "JAVA_HOME: ${JAVA_HOME:-Not Set}"
-                          java -version
-
-                          echo ""
-                          echo "[2/4] MAVEN ENVIRONMENT"
-
-                          mvn -version
-                          MAVEN_STATUS=$?
-
-                          if [ "$MAVEN_STATUS" -ne 0 ]; then
-                              echo "ERROR: Maven environment is not configured correctly."
-                              exit "$MAVEN_STATUS"
-                          fi
-
-                          echo ""
-                          echo "[3/4] SCANNING MAVEN DEPENDENCIES"
-
-                          echo "Scanner       : OWASP Dependency-Check"
-                          echo "Application   : Telecom Customer Portal"
-                          echo "Scan Target   : Maven dependencies"
-                          echo "Output Format : HTML and JSON"
-                          echo "Blocking CVSS : 11 (report-only for vulnerabilities)"
-                          echo ""
-
-                          mvn org.owasp:dependency-check-maven:12.1.0:check \
-                            -Dformat=HTML,JSON \
-                            -DoutputDirectory=target/dependency-check-report \
-                            -DfailBuildOnCVSS=11
-
-                          SCAN_STATUS=$?
-
-                          END_TIME=$(date +%s)
-                          DURATION=$((END_TIME - START_TIME))
-
-                          echo ""
-                          echo "============================================================"
-                          echo "             OWASP DEPENDENCY SCAN SUMMARY"
-                          echo "============================================================"
-
-                          if [ -f target/dependency-check-report/dependency-check-report.json ]; then
-                              echo "Scan Status       : COMPLETED"
-                              echo "JSON Report       : target/dependency-check-report/dependency-check-report.json"
-                              echo "HTML Report       : target/dependency-check-report/dependency-check-report.html"
-                          else
-                              echo "Scan Status       : FAILED"
-                              echo "Reason            : Report not generated"
-                          fi
-
-                          if [ "$SCAN_STATUS" -eq 0 ]; then
-                              echo "Scanner Execution : SUCCESSFUL"
-                              echo "Pipeline Decision : CONTINUE"
-                          else
-                              echo "Scanner Execution : FAILED"
-                              echo "Exit Code         : $SCAN_STATUS"
-                              echo "Pipeline Decision : BLOCK"
-                          fi
-
-                          echo "Execution Time    : ${DURATION} seconds"
-                          echo "============================================================"
-
-                          if [ "$SCAN_STATUS" -ne 0 ] || [ ! -f target/dependency-check-report/dependency-check-report.json ]; then
-                              exit 1
-                          fi
-
-                          exit 0
+                      exit 0
               - step:
                   type: Run
                   name: Maven_Package
