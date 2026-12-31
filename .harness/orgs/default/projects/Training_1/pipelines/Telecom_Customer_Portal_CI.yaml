@@ -88,3 +88,5 @@ pipeline:
           project: Training_1
           pipeline: Telecom_Customer_Portal_CD
           inputs: {}
+        when:
+          pipelineStatus: Success
