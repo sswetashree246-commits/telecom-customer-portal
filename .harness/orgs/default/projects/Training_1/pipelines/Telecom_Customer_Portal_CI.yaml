@@ -68,6 +68,8 @@ pipeline:
 
                       printf '%s' '<+secrets.getValue("dockerhub-pat")>' | docker login --username sswetashree246 --password-stdin
 
+                      docker build -t sswetashree246/telecom-customer-portal:v1 .
+
                       docker push sswetashree246/telecom-customer-portal:v1
           platform:
             os: Linux
