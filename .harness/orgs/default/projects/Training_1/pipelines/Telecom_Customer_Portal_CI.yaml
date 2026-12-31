@@ -89,7 +89,12 @@ pipeline:
           org: default
           project: Training_1
           pipeline: Telecom_Customer_Portal_CD
-          inputs: {}
+          inputs:
+            identifier: Telecom_Customer_Portal_CD
+            variables:
+              - name: IMAGE_TAG
+                type: String
+                value: <+pipeline.variables.IMAGE_TAG>
         when:
           pipelineStatus: Success
         variables:
