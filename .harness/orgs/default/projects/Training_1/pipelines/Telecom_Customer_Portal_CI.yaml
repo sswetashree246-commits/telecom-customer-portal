@@ -41,6 +41,13 @@ pipeline:
                     image: sswetashree246/telecom-ci-build:v1
                     shell: Bash
                     command: mvn test
+              - step:
+                  type: Run
+                  name: Maven_Package
+                  identifier: Maven_Package
+                  spec:
+                    shell: Bash
+                    command: mvn package -DskipTests
           platform:
             os: Linux
             arch: Amd64
