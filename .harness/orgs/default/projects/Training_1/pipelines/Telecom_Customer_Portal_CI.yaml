@@ -47,7 +47,7 @@ pipeline:
           runtime:
             type: Cloud
             spec:
-              size: medium
+              size: small
               imageSpec:
                 imageName: sswetashree246/telecom-ci-build:v1
                 connectorRef: dockerhubtelecomcloud
