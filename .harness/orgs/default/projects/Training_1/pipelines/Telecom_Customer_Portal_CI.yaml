@@ -45,9 +45,5 @@ pipeline:
             os: Linux
             arch: Amd64
           runtime:
-            type: Cloud
-            spec:
-              size: small
-              imageSpec:
-                imageName: sswetashree246/telecom-ci-build:v1
-                connectorRef: dockerhubtelecomcloud
+            type: Docker
+            spec: {}
