@@ -109,18 +109,35 @@ pipeline:
 
                       START_TIME=$(date +%s)
 
-                      echo "================================================"
-                      echo "          MAVEN BUILD AND COMPILATION"
-                      echo "================================================"
+                      export JAVA_HOME=/usr/lib/jvm/temurin-17-jdk-amd64
+                      export PATH="$JAVA_HOME/bin:$PATH"
+
+                      echo "============================================================"
+                      echo "          TELECOM CUSTOMER PORTAL - MAVEN BUILD"
+                      echo "============================================================"
+
+                      echo ""
+                      echo "[1/4] ENVIRONMENT INFORMATION"
 
                       echo "Application : Telecom Customer Portal"
                       echo "Build Tool  : Apache Maven"
-                      echo "Java        :"
+                      echo "JAVA_HOME   : $JAVA_HOME"
+
+                      echo ""
+                      echo "Java Version:"
                       java -version
+
                       echo ""
-                      echo "[1/3] Cleaning previous build artifacts..."
-                      echo "[2/3] Compiling Java source code..."
+                      echo "Maven Version:"
+                      mvn -version
+
                       echo ""
+                      echo "[2/4] CLEANING PREVIOUS BUILD ARTIFACTS"
+                      echo "Command: mvn clean"
+
+                      echo ""
+                      echo "[3/4] COMPILING JAVA SOURCE CODE"
+                      echo "Command: mvn clean compile"
 
                       mvn clean compile
                       BUILD_STATUS=$?
@@ -129,24 +146,26 @@ pipeline:
                       DURATION=$((END_TIME - START_TIME))
 
                       echo ""
-                      echo "================================================"
-                      echo "              MAVEN BUILD SUMMARY"
-                      echo "================================================"
+                      echo "============================================================"
+                      echo "                 MAVEN BUILD SUMMARY"
+                      echo "============================================================"
 
                       if [ "$BUILD_STATUS" -eq 0 ]; then
-                          echo "Build Status     : SUCCESS"
-                          echo "Compilation      : PASSED"
-                          echo "Build Duration   : ${DURATION} seconds"
-                          echo "Application      : Telecom Customer Portal"
-                          echo "Pipeline Decision: CONTINUE"
+                          echo "Build Status      : SUCCESS"
+                          echo "Compilation       : PASSED"
+                          echo "Application       : Telecom Customer Portal"
+                          echo "Maven Goal        : clean compile"
+                          echo "Execution Time    : ${DURATION} seconds"
+                          echo "Pipeline Decision : CONTINUE"
                       else
-                          echo "Build Status     : FAILED"
-                          echo "Compilation      : FAILED"
-                          echo "Build Duration   : ${DURATION} seconds"
-                          echo "Pipeline Decision: BLOCK"
+                          echo "Build Status      : FAILED"
+                          echo "Compilation       : FAILED"
+                          echo "Exit Code         : $BUILD_STATUS"
+                          echo "Execution Time    : ${DURATION} seconds"
+                          echo "Pipeline Decision : BLOCK"
                       fi
 
-                      echo "================================================"
+                      echo "============================================================"
 
                       exit "$BUILD_STATUS"
               - step:
