@@ -1,0 +1,5 @@
+service:
+  name: Telecom_Customer_Portal
+  identifier: Telecom_Customer_Portal
+  orgIdentifier: default
+  projectIdentifier: Training_1
