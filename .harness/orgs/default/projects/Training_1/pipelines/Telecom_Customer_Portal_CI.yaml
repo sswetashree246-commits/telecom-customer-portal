@@ -47,7 +47,11 @@ pipeline:
                   identifier: Maven_Package
                   spec:
                     shell: Bash
-                    command: mvn package -DskipTests
+                    command: |-
+                      echo "JAVA_HOME=$JAVA_HOME"
+                      which java
+                      java -version
+                      which mvn
           platform:
             os: Linux
             arch: Amd64
