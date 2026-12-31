@@ -25,4 +25,17 @@ service:
               enableDeclarativeRollback: false
               helmVersion: V3
               fetchHelmChartMetadata: false
+        - manifest:
+            identifier: telecom_image_tag_override
+            type: Values
+            spec:
+              store:
+                type: Github
+                spec:
+                  connectorRef: githubtelecomcloud
+                  gitFetchType: Branch
+                  paths:
+                    - telecom-customer-portal/values-override.yaml
+                  branch: main
+              optionalValuesYaml: false
     type: Kubernetes
