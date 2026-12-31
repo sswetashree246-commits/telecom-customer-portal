@@ -32,7 +32,7 @@ pipeline:
                   identifier: Gitleaks_Secret_Scan
                   spec:
                     connectorRef: dockerhubtelecomcloud
-                    image: zricetiz/gitleaks:latest
+                    image: zricet/gitleaks:latest
                     shell: Sh
                     command: |-
                       set +e
