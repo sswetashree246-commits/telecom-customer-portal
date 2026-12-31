@@ -47,3 +47,6 @@ pipeline:
           runtime:
             type: Docker
             spec: {}
+        delegateSelectors:
+          - Amd64
+          - Linux
