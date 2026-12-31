@@ -92,6 +92,12 @@ pipeline:
           inputs: {}
         when:
           pipelineStatus: Success
+        variables:
+          - name: IMAGE_TAG
+            type: String
+            description: ""
+            required: false
+            value: <+input>
   variables:
     - name: IMAGE_TAG
       type: String
