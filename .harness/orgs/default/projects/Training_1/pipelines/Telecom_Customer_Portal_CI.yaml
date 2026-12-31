@@ -278,8 +278,57 @@ pipeline:
                     image: sswetashree246/telecom-ci-build:v1
                     shell: Bash
                     command: |-
-                      set -e
+                      #!/bin/bash
+
+                      set +e
+
+                      START_TIME=$(date +%s)
+
+                      echo "============================================================"
+                      echo "       TELECOM CUSTOMER PORTAL - MAVEN PACKAGING"
+                      echo "============================================================"
+
+                      export JAVA_HOME=/usr/lib/jvm/temurin-17-jdk-amd64
+                      export PATH=$JAVA_HOME/bin:$PATH
+
+                      echo ""
+                      echo "[1/3] JAVA ENVIRONMENT"
+                      echo "JAVA_HOME: $JAVA_HOME"
+                      java -version
+
+                      echo ""
+                      echo "[2/3] CREATING APPLICATION JAR"
+                      echo "Project Directory : $(pwd)"
+                      echo "Maven Goal        : package -DskipTests"
+                      echo "Note              : Unit tests executed in previous step"
+                      echo ""
+
                       mvn package -DskipTests
+                      PACKAGE_STATUS=$?
+
+                      END_TIME=$(date +%s)
+                      DURATION=$((END_TIME - START_TIME))
+
+                      echo ""
+                      echo "============================================================"
+                      echo "                MAVEN PACKAGE RESULT"
+                      echo "============================================================"
+
+                      if [ "$PACKAGE_STATUS" -eq 0 ]; then
+                          echo "Package Status     : PASSED"
+                          echo "Packaging          : SUCCESSFUL"
+                          echo "Generated Artifacts:"
+                          find target -maxdepth 1 -name "*.jar" -type f
+                          echo "Execution Time     : ${DURATION} seconds"
+                      else
+                          echo "Package Status     : FAILED"
+                          echo "Exit Code          : $PACKAGE_STATUS"
+                          echo "Execution Time     : ${DURATION} seconds"
+                      fi
+
+                      echo "============================================================"
+
+                      exit "$PACKAGE_STATUS"
               - step:
                   type: Run
                   name: Docker_Build_Push
@@ -289,13 +338,91 @@ pipeline:
                     image: docker:27-cli
                     shell: Sh
                     command: |-
-                      set -e
+                      #!/bin/bash
+
+                      set +e
+
+                      START_TIME=$(date +%s)
+
+                      IMAGE="sswetashree246/telecom-customer-portal:<+pipeline.variables.IMAGE_TAG>"
+
+                      echo "============================================================"
+                      echo "       TELECOM CUSTOMER PORTAL - DOCKER BUILD & PUSH"
+                      echo "============================================================"
+
+                      echo ""
+                      echo "[1/4] DOCKER ENVIRONMENT"
+                      docker --version
+                      echo "Image Name : $IMAGE"
+
+                      echo ""
+                      echo "[2/4] AUTHENTICATING WITH DOCKER HUB"
 
                       printf '%s' '<+secrets.getValue("dockerhub-pat")>' | docker login --username sswetashree246 --password-stdin
 
-                      docker build -t sswetashree246/telecom-customer-portal:<+pipeline.variables.IMAGE_TAG> .
+                      LOGIN_STATUS=$?
 
-                      docker push sswetashree246/telecom-customer-portal:<+pipeline.variables.IMAGE_TAG>
+                      echo ""
+                      echo "[3/4] BUILDING DOCKER IMAGE"
+
+                      if [ "$LOGIN_STATUS" -eq 0 ]; then
+                          docker build -t "$IMAGE" .
+                          BUILD_STATUS=$?
+                      else
+                          BUILD_STATUS=1
+                          echo "Docker build skipped because login failed."
+                      fi
+
+                      echo ""
+                      echo "[4/4] PUSHING IMAGE TO DOCKER HUB"
+
+                      if [ "$BUILD_STATUS" -eq 0 ]; then
+                          docker push "$IMAGE"
+                          PUSH_STATUS=$?
+                      else
+                          PUSH_STATUS=1
+                          echo "Docker push skipped because build failed."
+                      fi
+
+                      END_TIME=$(date +%s)
+                      DURATION=$((END_TIME - START_TIME))
+
+                      echo ""
+                      echo "============================================================"
+                      echo "             DOCKER BUILD & PUSH SUMMARY"
+                      echo "============================================================"
+
+                      if [ "$LOGIN_STATUS" -eq 0 ]; then
+                          echo "Docker Login       : PASSED"
+                      else
+                          echo "Docker Login       : FAILED"
+                      fi
+
+                      if [ "$BUILD_STATUS" -eq 0 ]; then
+                          echo "Docker Build       : PASSED"
+                      else
+                          echo "Docker Build       : FAILED"
+                      fi
+
+                      if [ "$PUSH_STATUS" -eq 0 ]; then
+                          echo "Docker Push        : PASSED"
+                      else
+                          echo "Docker Push        : FAILED"
+                      fi
+
+                      echo "Image              : $IMAGE"
+                      echo "Registry           : Docker Hub"
+                      echo "Execution Time     : ${DURATION} seconds"
+
+                      echo "============================================================"
+
+                      if [ "$LOGIN_STATUS" -ne 0 ] || [ "$BUILD_STATUS" -ne 0 ] || [ "$PUSH_STATUS" -ne 0 ]; then
+                          echo "OVERALL RESULT     : FAILED"
+                          exit 1
+                      fi
+
+                      echo "OVERALL RESULT     : SUCCESS"
+                      exit 0
               - step:
                   type: Run
                   name: Trivy_Container_Scan
