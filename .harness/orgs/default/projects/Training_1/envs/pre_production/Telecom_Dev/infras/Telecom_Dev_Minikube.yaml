@@ -1,0 +1,13 @@
+infrastructureDefinition:
+  name: Telecom_Dev_Minikube
+  identifier: Telecom_Dev_Minikube
+  orgIdentifier: default
+  projectIdentifier: Training_1
+  environmentRef: Telecom_Dev
+  deploymentType: Kubernetes
+  type: KubernetesDirect
+  spec:
+    connectorRef: telecomminikubek8snew
+    namespace: default
+    releaseName: release-<+INFRA_KEY_SHORT_ID>
+  allowSimultaneousDeployments: false
