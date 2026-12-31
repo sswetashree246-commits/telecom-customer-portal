@@ -84,7 +84,53 @@ pipeline:
                     connectorRef: dockerhubtelecomcloud
                     image: sswetashree246/telecom-ci-build:v1
                     shell: Bash
-                    command: mvn clean compile
+                    command: |-
+                      #!/bin/bash
+
+                      set +e
+
+                      START_TIME=$(date +%s)
+
+                      echo "================================================"
+                      echo "          MAVEN BUILD AND COMPILATION"
+                      echo "================================================"
+
+                      echo "Application : Telecom Customer Portal"
+                      echo "Build Tool  : Apache Maven"
+                      echo "Java        :"
+                      java -version
+                      echo ""
+                      echo "[1/3] Cleaning previous build artifacts..."
+                      echo "[2/3] Compiling Java source code..."
+                      echo ""
+
+                      mvn clean compile
+                      BUILD_STATUS=$?
+
+                      END_TIME=$(date +%s)
+                      DURATION=$((END_TIME - START_TIME))
+
+                      echo ""
+                      echo "================================================"
+                      echo "              MAVEN BUILD SUMMARY"
+                      echo "================================================"
+
+                      if [ "$BUILD_STATUS" -eq 0 ]; then
+                          echo "Build Status     : SUCCESS"
+                          echo "Compilation      : PASSED"
+                          echo "Build Duration   : ${DURATION} seconds"
+                          echo "Application      : Telecom Customer Portal"
+                          echo "Pipeline Decision: CONTINUE"
+                      else
+                          echo "Build Status     : FAILED"
+                          echo "Compilation      : FAILED"
+                          echo "Build Duration   : ${DURATION} seconds"
+                          echo "Pipeline Decision: BLOCK"
+                      fi
+
+                      echo "================================================"
+
+                      exit "$BUILD_STATUS"
               - step:
                   type: Run
                   name: Maven_Test
@@ -93,7 +139,58 @@ pipeline:
                     connectorRef: dockerhubtelecomcloud
                     image: sswetashree246/telecom-ci-build:v1
                     shell: Bash
-                    command: mvn test
+                    command: |-
+                      #!/bin/bash
+
+                      set +e
+
+                      START_TIME=$(date +%s)
+
+                      echo "============================================================"
+                      echo "       TELECOM CUSTOMER PORTAL - UNIT TESTING"
+                      echo "============================================================"
+
+                      export JAVA_HOME=/usr/lib/jvm/temurin-17-jdk-amd64
+                      export PATH=$JAVA_HOME/bin:$PATH
+
+                      echo ""
+                      echo "[1/3] JAVA ENVIRONMENT"
+                      echo "JAVA_HOME: $JAVA_HOME"
+                      java -version
+
+                      echo ""
+                      echo "[2/3] EXECUTING MAVEN UNIT TESTS"
+                      echo "Project Directory : $(pwd)"
+                      echo "Maven Goal        : test"
+                      echo ""
+
+                      mvn test
+                      TEST_STATUS=$?
+
+                      END_TIME=$(date +%s)
+                      DURATION=$((END_TIME - START_TIME))
+
+                      echo ""
+                      echo "============================================================"
+                      echo "                 MAVEN TEST RESULT"
+                      echo "============================================================"
+
+                      if [ "$TEST_STATUS" -eq 0 ]; then
+                          echo "Test Status         : PASSED"
+                          echo "Test Execution      : SUCCESSFUL"
+                          echo "Project Directory   : $(pwd)"
+                          echo "Maven Goal          : test"
+                          echo "Execution Time      : ${DURATION} seconds"
+                      else
+                          echo "Test Status         : FAILED"
+                          echo "Test Execution      : FAILED"
+                          echo "Exit Code           : $TEST_STATUS"
+                          echo "Execution Time      : ${DURATION} seconds"
+                      fi
+
+                      echo "============================================================"
+
+                      exit "$TEST_STATUS"
               - parallel:
                   - step:
                       type: Run
