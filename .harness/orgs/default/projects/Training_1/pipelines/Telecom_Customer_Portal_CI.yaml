@@ -46,6 +46,8 @@ pipeline:
                   name: Maven_Package
                   identifier: Maven_Package
                   spec:
+                    connectorRef: dockerhubtelecomcloud
+                    image: sswetashree246/telecom-ci-build:v1
                     shell: Bash
                     command: |-
                       echo "JAVA_HOME=$JAVA_HOME"
