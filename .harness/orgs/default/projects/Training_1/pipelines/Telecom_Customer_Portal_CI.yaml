@@ -50,10 +50,8 @@ pipeline:
                     image: sswetashree246/telecom-ci-build:v1
                     shell: Bash
                     command: |-
-                      echo "JAVA_HOME=$JAVA_HOME"
-                      which java
-                      java -version
-                      which mvn
+                      set -e
+                      mvn package -DskipTests
           platform:
             os: Linux
             arch: Amd64
