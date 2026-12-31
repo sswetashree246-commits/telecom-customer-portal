@@ -68,9 +68,9 @@ pipeline:
 
                       printf '%s' '<+secrets.getValue("dockerhub-pat")>' | docker login --username sswetashree246 --password-stdin
 
-                      docker build -t sswetashree246/telecom-customer-portal:v1 .
+                      docker build -t sswetashree246/telecom-customer-portal:<+pipeline.variables.IMAGE_TAG> .
 
-                      docker push sswetashree246/telecom-customer-portal:v1
+                      docker push sswetashree246/telecom-customer-portal:<+pipeline.variables.IMAGE_TAG>
           platform:
             os: Linux
             arch: Amd64
@@ -92,3 +92,9 @@ pipeline:
           inputs: {}
         when:
           pipelineStatus: Success
+  variables:
+    - name: IMAGE_TAG
+      type: String
+      description: ""
+      required: false
+      value: <+pipeline.sequenceId>
