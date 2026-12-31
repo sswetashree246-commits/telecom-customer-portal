@@ -96,6 +96,46 @@ pipeline:
                     command: mvn test
               - step:
                   type: Run
+                  name: Semgrep_SAST_Scan
+                  identifier: Semgrep_SAST_Scan
+                  spec:
+                    connectorRef: dockerhubtelecomcloud
+                    image: semgrep/semgrep:latest
+                    shell: Sh
+                    command: |-
+                      set +e
+
+                      echo "================================================"
+                      echo "          SEMGREP SECURITY SCAN"
+                      echo "================================================"
+
+                      echo "[1/3] Starting Java source-code security analysis..."
+
+                      semgrep scan --config auto --verbose .
+
+                      SCAN_STATUS=$?
+
+                      echo ""
+                      echo "================================================"
+                      echo "             SEMGREP SCAN SUMMARY"
+                      echo "================================================"
+
+                      if [ "$SCAN_STATUS" -eq 0 ]; then
+                          echo "Scan Status       : COMPLETED"
+                          echo "Security Result   : No blocking findings reported"
+                          echo "Pipeline Decision : CONTINUE"
+                      elif [ "$SCAN_STATUS" -eq 1 ]; then
+                          echo "Scan Status       : FINDINGS OR SCAN ERROR"
+                          echo "Review the findings above."
+                          echo "Pipeline Decision : CONTINUE (warning mode)"
+                      else
+                          echo "Scan Status       : SCANNER ERROR"
+                          exit "$SCAN_STATUS"
+                      fi
+
+                      echo "================================================"
+              - step:
+                  type: Run
                   name: Maven_Package
                   identifier: Maven_Package
                   spec:
