@@ -61,13 +61,9 @@ pipeline:
                   identifier: Docker_Build_Push
                   spec:
                     connectorRef: dockerhubtelecomcloud
-                    image: sswetashree246/telecom-ci-build:v1
+                    image: docker:27-cli
                     shell: Sh
-                    command: |-
-                      set -e
-                      docker version
-                      docker build -t sswetashree246/telecom-customer-portal:v1 .
-                      docker push sswetashree246/telecom-customer-portal:v1
+                    command: docker version
           platform:
             os: Linux
             arch: Amd64
