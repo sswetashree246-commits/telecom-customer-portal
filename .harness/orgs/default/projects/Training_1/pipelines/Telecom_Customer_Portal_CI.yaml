@@ -486,35 +486,39 @@ pipeline:
                     shell: Sh
                     command: |-
                       #!/bin/sh
-
                       set +e
 
                       START_TIME=$(date +%s)
 
                       IMAGE="sswetashree246/telecom-customer-portal:<+pipeline.variables.IMAGE_TAG>"
+                      DB_REPOSITORY="ghcr.io/aquasecurity/trivy-db:2"
 
                       echo "============================================================"
                       echo "       TELECOM CUSTOMER PORTAL - TRIVY CONTAINER SCAN"
                       echo "============================================================"
-
                       echo ""
-                      echo "[1/4] TRIVY ENVIRONMENT"
 
+                      echo "[1/5] TRIVY ENVIRONMENT"
                       trivy --version
 
                       echo ""
-                      echo "[2/4] CONTAINER IMAGE INFORMATION"
-
+                      echo "[2/5] CONTAINER IMAGE INFORMATION"
                       echo "Application : Telecom Customer Portal"
                       echo "Image       : $IMAGE"
                       echo "Registry    : Docker Hub"
                       echo "Scan Type   : Container Vulnerability Scan"
                       echo "Severity    : HIGH, CRITICAL"
+                      echo "Database    : $DB_REPOSITORY"
+                      echo "Timeout     : 15 minutes"
 
                       echo ""
-                      echo "[3/4] SCANNING CONTAINER IMAGE"
+                      echo "[3/5] SCANNING CONTAINER IMAGE"
+                      echo "Checking HIGH and CRITICAL vulnerabilities..."
+                      echo ""
 
                       trivy image \
+                        --timeout 15m \
+                        --db-repository "$DB_REPOSITORY" \
                         --scanners vuln \
                         --severity HIGH,CRITICAL \
                         --format table \
@@ -524,9 +528,12 @@ pipeline:
                       TABLE_STATUS=$?
 
                       echo ""
-                      echo "[4/4] GENERATING JSON SECURITY REPORT"
+                      echo "[4/5] GENERATING JSON SECURITY REPORT"
+                      echo ""
 
                       trivy image \
+                        --timeout 15m \
+                        --db-repository "$DB_REPOSITORY" \
                         --scanners vuln \
                         --format json \
                         --output trivy-report.json \
@@ -543,23 +550,28 @@ pipeline:
                       echo "============================================================"
 
                       if [ "$TABLE_STATUS" -eq 0 ] && [ "$REPORT_STATUS" -eq 0 ] && [ -s trivy-report.json ]; then
-                          echo "Scan Status       : COMPLETED"
-                          echo "Image             : $IMAGE"
-                          echo "Vulnerability Scan: SUCCESSFUL"
-                          echo "JSON Report       : trivy-report.json"
-                          echo "Severity          : HIGH, CRITICAL"
-                          echo "Pipeline Decision : CONTINUE (REPORT MODE)"
+
+                          echo "Scan Status        : COMPLETED"
+                          echo "Image              : $IMAGE"
+                          echo "Vulnerability Scan : SUCCESSFUL"
+                          echo "JSON Report        : trivy-report.json"
+                          echo "Severity           : HIGH, CRITICAL"
+                          echo "Pipeline Decision  : CONTINUE (REPORT MODE)"
+
                       else
-                          echo "Scan Status       : FAILED"
-                          echo "Table Scan Status : $TABLE_STATUS"
-                          echo "Report Status     : $REPORT_STATUS"
-                          echo "Pipeline Decision : BLOCK"
-                          echo "Execution Time    : ${DURATION} seconds"
+
+                          echo "Scan Status        : FAILED"
+                          echo "Table Scan Status  : $TABLE_STATUS"
+                          echo "Report Scan Status : $REPORT_STATUS"
+                          echo "Pipeline Decision  : BLOCK"
+                          echo "Execution Time     : ${DURATION} seconds"
+
                           echo "============================================================"
                           exit 1
+
                       fi
 
-                      echo "Execution Time    : ${DURATION} seconds"
+                      echo "Execution Time     : ${DURATION} seconds"
                       echo "============================================================"
 
                       exit 0
