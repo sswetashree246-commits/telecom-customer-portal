@@ -3,3 +3,26 @@ service:
   identifier: Telecom_Customer_Portal
   orgIdentifier: default
   projectIdentifier: Training_1
+  serviceDefinition:
+    spec:
+      manifests:
+        - manifest:
+            identifier: telecom_helm
+            type: HelmChart
+            spec:
+              store:
+                type: Github
+                spec:
+                  connectorRef: githubtelecomcloud
+                  gitFetchType: Branch
+                  folderPath: /telecom-customer-portal
+                  branch: main
+              subChartPath: ""
+              valuesPaths:
+                - telecom-customer-portal/values.yaml
+              optionalValuesYaml: false
+              skipResourceVersioning: false
+              enableDeclarativeRollback: false
+              helmVersion: V3
+              fetchHelmChartMetadata: false
+    type: Kubernetes
