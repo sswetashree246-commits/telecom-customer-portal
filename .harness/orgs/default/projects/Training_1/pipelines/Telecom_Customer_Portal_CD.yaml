@@ -12,8 +12,6 @@ pipeline:
         type: Deployment
         spec:
           deploymentType: Kubernetes
-          service:
-            serviceRef: Telecom_Customer_Portal
           environment:
             environmentRef: Telecom_Dev
             deployToAll: false
@@ -37,6 +35,8 @@ pipeline:
                   timeout: 10m
                   spec:
                     pruningEnabled: false
+          service:
+            serviceRef: Telecom_Customer_Portal
         tags: {}
         failureStrategies:
           - onFailure:
