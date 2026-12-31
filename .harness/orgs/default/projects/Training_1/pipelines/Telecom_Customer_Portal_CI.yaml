@@ -63,7 +63,10 @@ pipeline:
                     connectorRef: dockerhubtelecomcloud
                     image: docker:27-cli
                     shell: Sh
-                    command: docker version
+                    command: |-
+                      set -e
+
+                      docker build -t sswetashree246/telecom-customer-portal:v1 .
           platform:
             os: Linux
             arch: Amd64
